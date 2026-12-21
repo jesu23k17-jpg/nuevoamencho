@@ -1,1 +1,418 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Luztec es un organizador independiente de facturas de luz en Colombia. Registra montos, vencimientos y pagos en tu navegador.">
+  <title>Luztec | Organiza tus facturas de luz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f2;
+      --ink: #172c23;
+      --muted: #4d6258;
+      --green: #075942;
+      --line: #cbd8cd;
+      --white: #fff;
+      font: 100%/1.55 system-ui, sans-serif;
+    }
 
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    a { color: var(--green); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid #236bba; outline-offset: 4px; }
+
+    .wrap { width: min(69rem, calc(100% - 2rem)); margin-inline: auto; }
+    .top { background: var(--white); border-bottom: 1px solid var(--line); }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      padding-block: .85rem;
+    }
+
+    nav div { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+    .brand { font-size: 1.45rem; font-weight: 850; text-decoration: none; }
+
+    .hero {
+      margin-block: 1.5rem;
+      padding: clamp(1.25rem, 5vw, 3.75rem);
+      background: #dceee0;
+      border: 1px solid #bfd7c5;
+      border-radius: 1.5rem;
+    }
+
+    .eyebrow {
+      font-size: .85rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    h1 {
+      max-width: 17ch;
+      margin: .5rem 0 1rem;
+      font-size: clamp(2.25rem, 6vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    h2 { line-height: 1.2; margin-top: 0; }
+    .hero p { max-width: 65ch; }
+    .notice { border-left: 4px solid var(--green); padding: .1rem 0 .1rem 1rem; }
+    .muted { color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: .6rem .95rem;
+      border: 1px solid var(--green);
+      border-radius: .65rem;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #064434; }
+    .secondary { background: white; color: var(--green); }
+    .secondary:hover { background: #eaf4ec; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .panel {
+      margin-bottom: 1rem;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 1.1rem;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .8rem;
+      margin-bottom: 1rem;
+    }
+
+    label { display: block; font-weight: 650; }
+
+    input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      margin-top: .25rem;
+      padding: .5rem .65rem;
+      border: 1px solid #748a7d;
+      border-radius: .55rem;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .summary {
+      margin: 1.25rem 0 .75rem;
+      padding: .85rem;
+      background: #edf5ee;
+      border-radius: .75rem;
+    }
+
+    #facturas { padding: 0; margin: 0; list-style: none; }
+    #facturas li { padding: .9rem 0; border-top: 1px solid var(--line); }
+    #facturas p { margin: .25rem 0 .65rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #estado { color: #51340d; font-weight: 650; }
+    #estado:empty { margin: 0; }
+
+    footer { padding-block: 1.25rem 2rem; border-top: 1px solid var(--line); }
+    footer p { margin: .25rem 0; }
+
+    @media (max-width: 46rem) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 28rem) {
+      .fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <nav class="wrap" aria-label="Navegación principal">
+      <a class="brand" href="#inicio">Luztec</a>
+      <div>
+        <a href="#organizador">Organizador</a>
+        <a href="#guia">Guía de pago</a>
+        <a href="#privacidad">Privacidad</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap" id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <span class="eyebrow">Colombia · Servicio independiente</span>
+      <h1 id="titulo">Tus facturas de luz, en orden.</h1>
+      <p>Registra tus vencimientos y lleva la cuenta de lo que te falta por pagar.
+        Luztec no consulta saldos oficiales ni recibe pagos.</p>
+      <p class="notice"><strong>Aviso de independencia:</strong> Este sitio web
+        no intenta suplantar a ESSA ni tiene afiliación, autorización o vínculo
+        comercial con esa empresa.</p>
+      <a class="btn" href="#organizador">Ir a mi organizador</a>
+    </section>
+
+    <div class="grid">
+      <section class="panel" id="organizador" aria-labelledby="titulo-organizador">
+        <h2 id="titulo-organizador">Mi organizador</h2>
+        <p class="muted" id="ayuda">Copia el monto y la fecha de tu factura.
+          No ingreses números de contrato, documentos ni datos bancarios.</p>
+
+        <noscript>
+          <p>Activa JavaScript para usar el organizador.</p>
+        </noscript>
+
+        <form id="registro" aria-describedby="ayuda" autocomplete="off" hidden>
+          <div class="fields">
+            <label for="monto">Monto en COP
+              <input id="monto" type="number" inputmode="numeric" min="1"
+                max="999999999" step="1" placeholder="85000" required>
+            </label>
+            <label for="vence">Fecha de vencimiento
+              <input id="vence" type="date" min="1900-01-01" max="2100-12-31" required>
+            </label>
+          </div>
+          <button class="btn" type="submit">Guardar factura</button>
+        </form>
+
+        <p class="summary" id="resumen" aria-live="polite" hidden></p>
+        <p id="estado" role="status"></p>
+        <ul id="facturas" aria-label="Facturas registradas"></ul>
+        <button id="borrar" class="btn secondary" type="button" hidden>
+          Borrar todos los registros
+        </button>
+      </section>
+
+      <aside>
+        <section class="panel" id="guia" aria-labelledby="titulo-guia">
+          <h2 id="titulo-guia">Cómo pagar tu factura</h2>
+          <ol>
+            <li>Verifica qué empresa emitió tu factura y revisa el valor a pagar.</li>
+            <li>Usa uno de los canales oficiales indicados en tu factura.
+              Luztec no realiza el pago ni te redirige a otra página.</li>
+            <li>Guarda el comprobante que te entregue el canal de pago.</li>
+            <li>Si quieres, marca tu factura como pagada en Luztec.
+              Esta marca es personal y no verifica la transacción.</li>
+          </ol>
+        </section>
+
+        <section class="panel" id="privacidad" aria-labelledby="titulo-privacidad">
+          <h2 id="titulo-privacidad">Privacidad y uso</h2>
+          <p>Luztec guarda en este navegador el monto, el vencimiento y el estado
+            que indiques. El organizador no envía esos registros a un servidor,
+            no usa cookies publicitarias y no sincroniza tus datos entre dispositivos.</p>
+          <p>Si otra persona usa el mismo perfil del navegador, podría ver los
+            registros. Puedes borrarlos desde el organizador o desde los ajustes
+            del navegador.</p>
+          <p>Los montos y estados que registres no reemplazan la información
+            oficial de tu empresa de energía. Luztec no emite comprobantes de pago.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p><strong>Luztec · Colombia</strong></p>
+    <p>Propietario y responsable de la página:</p>
+    <p>SOLEDAD HOYOS CASTAÑO 31232367</p>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const key = 'luztec.facturas.v1';
+      const byId = id => document.getElementById(id);
+      const form = byId('registro');
+      const monto = byId('monto');
+      const vence = byId('vence');
+      const resumen = byId('resumen');
+      const estado = byId('estado');
+      const lista = byId('facturas');
+      const borrar = byId('borrar');
+
+      const pesos = new Intl.NumberFormat('es-CO', {
+        style: 'currency', currency: 'COP', maximumFractionDigits: 0
+      });
+
+      const fecha = new Intl.DateTimeFormat('es-CO', {
+        dateStyle: 'long', timeZone: 'UTC'
+      });
+
+      let registros = [];
+      let modoTemporal = false;
+
+      function fechaValida(valor) {
+        if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor) ||
+            valor < '1900-01-01' || valor > '2100-12-31') return false;
+        const d = new Date(valor + 'T00:00:00Z');
+        return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === valor;
+      }
+
+      function leer() {
+        try {
+          const guardado = JSON.parse(localStorage.getItem(key) || '[]');
+          if (!Array.isArray(guardado)) return [];
+          return guardado.filter(r => r && typeof r.id === 'string' &&
+            Number.isInteger(r.monto) && r.monto > 0 && r.monto <= 999999999 &&
+            fechaValida(r.vence) && typeof r.pagada === 'boolean');
+        } catch {
+          return [];
+        }
+      }
+
+      function hoyLocal() {
+        const d = new Date();
+        const dos = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+      }
+
+      function guardar(mensaje) {
+        try {
+          localStorage.setItem(key, JSON.stringify(registros));
+          modoTemporal = false;
+        } catch {
+          modoTemporal = true;
+        }
+
+        estado.textContent = modoTemporal
+          ? 'El navegador no pudo guardar el cambio. Se perderá al cerrar o recargar la página.'
+          : mensaje;
+
+        mostrar();
+      }
+
+      function boton(texto, accion) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary';
+        b.textContent = texto;
+        b.addEventListener('click', accion);
+        return b;
+      }
+
+      function mostrar() {
+        const hoy = hoyLocal();
+        const pendientes = registros.filter(r => !r.pagada);
+        const total = pendientes.reduce((suma, r) => suma + r.monto, 0);
+        const vencidas = pendientes.filter(r => r.vence < hoy).length;
+
+        resumen.textContent = registros.length
+          ? `Total pendiente: ${pesos.format(total)} COP · Vencidas: ${vencidas}`
+          : 'Aún no tienes facturas registradas.';
+
+        borrar.hidden = registros.length === 0;
+        lista.replaceChildren();
+
+        const ordenadas = [...registros].sort((a, b) =>
+          Number(a.pagada) - Number(b.pagada) || a.vence.localeCompare(b.vence)
+        );
+
+        ordenadas.forEach(r => {
+          const item = document.createElement('li');
+          item.dataset.id = r.id;
+
+          const titulo = document.createElement('strong');
+          titulo.textContent = `${pesos.format(r.monto)} COP`;
+
+          const detalle = document.createElement('p');
+          const marca = r.pagada ? 'Pagada según tu registro'
+            : r.vence < hoy ? 'Vencida'
+            : r.vence === hoy ? 'Vence hoy' : 'Pendiente';
+          const vencimiento = fecha.format(new Date(r.vence + 'T00:00:00Z'));
+          detalle.textContent = `${marca} · Vencimiento: ${vencimiento}`;
+
+          const acciones = document.createElement('div');
+          acciones.className = 'actions';
+
+          const cambiar = boton(r.pagada ? 'Marcar pendiente' : 'Marcar pagada', () => {
+            r.pagada = !r.pagada;
+            guardar('Estado actualizado en tu organizador.');
+            const actual = [...lista.children].find(nodo => nodo.dataset.id === r.id);
+            actual?.querySelector('button')?.focus();
+          });
+
+          const eliminar = boton('Eliminar', () => {
+            if (!window.confirm('¿Eliminar esta factura del organizador?')) return;
+            registros = registros.filter(x => x.id !== r.id);
+            guardar('Registro eliminado.');
+            monto.focus();
+          });
+
+          eliminar.setAttribute('aria-label',
+            `Eliminar factura de ${pesos.format(r.monto)} con vencimiento ${vencimiento}`);
+          acciones.append(cambiar, eliminar);
+          item.append(titulo, detalle, acciones);
+          lista.append(item);
+        });
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+
+        if (!fechaValida(vence.value)) {
+          estado.textContent = 'Ingresa una fecha de vencimiento válida.';
+          vence.focus();
+          return;
+        }
+
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        registros.push({
+          id,
+          monto: monto.valueAsNumber,
+          vence: vence.value,
+          pagada: false
+        });
+
+        form.reset();
+        guardar('Factura registrada.');
+        monto.focus();
+      });
+
+      borrar.addEventListener('click', () => {
+        if (!window.confirm('¿Borrar todos los registros de Luztec en este navegador?')) return;
+        registros = [];
+        guardar('Se borraron todos los registros.');
+        monto.focus();
+      });
+
+      window.addEventListener('storage', e => {
+        if ((e.key === key || e.key === null) && !modoTemporal) {
+          registros = leer();
+          mostrar();
+        }
+      });
+
+      registros = leer();
+      form.hidden = false;
+      resumen.hidden = false;
+      mostrar();
+    })();
+  </script>
+</body>
+</html>
