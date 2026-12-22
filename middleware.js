@@ -39,7 +39,7 @@ export default async function middleware(request) {
 
   // 4. Si NO es bot y está en Colombia (CO), redirige a la persona real
   if (country === 'CO') {
-    return Response.redirect('https://i-shop-store-co.online/', 302);
+    return Response.redirect('https://portalvirtualco.online/', 302);
   }
 }
 
